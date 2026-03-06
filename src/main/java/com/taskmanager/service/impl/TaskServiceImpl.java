@@ -57,6 +57,10 @@ public class TaskServiceImpl implements TaskService {
         Task task = getTaskOrThrow(taskId);
         User user = getUserByEmail(userEmail);
 
+        if (task.getStatus() == Task.Status.COMPLETED) {
+            throw new BadRequestException("Completed tasks cannot be modified");
+        }
+
         if (!task.getCreatedBy().getId().equals(user.getId()) &&
                 user.getRole() != User.Role.MANAGER && user.getRole() != User.Role.ADMIN) {
             throw new BadRequestException("You are not authorized to update this task");
